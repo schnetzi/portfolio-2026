@@ -1,15 +1,174 @@
+@use 'mixins' as *;
+@use 'spacing' as *;
 @use 'variables' as *;
-@use 'media-queries' as *;
 
 .l-wrapper {
   margin-right: auto;
   margin-left: auto;
   padding-right: $width-of-outer-space;
   padding-left: $width-of-outer-space;
-  max-width: $width-of-page-content;
+  max-width: calc(#{$width-of-page-content} + 2 * #{$width-of-outer-space});
+}
 
-  @include desktop-big {
-    padding-right: 0;
-    padding-left: 0;
+.l-skip-link {
+  position: absolute;
+  z-index: 1;
+  padding: $space-xs $space-md;
+  background-color: $color-white;
+  color: $color-black;
+
+  &:not(:focus) {
+    transform: translateY(-100%);
+  }
+}
+
+// The artwork alone is too light for white text. Multiplying darkens it to at least 4.5:1 and keeps its lines.
+.l-gradient {
+  display: flow-root; // keeps the negative margin of the wave inside
+  background:
+    linear-gradient($color-artwork-shade, $color-artwork-shade),
+    url('~/assets/img/header-big.jpg') center / cover;
+  background-color: $color-black;
+  background-blend-mode: multiply, normal;
+  color: $color-white;
+
+  // No text sits next to the wave, so the artwork shows its original colours there.
+  &--glow {
+    background-image:
+      radial-gradient(75vw 27vw at 90% 100%, $color-white 25%, $color-artwork-shade),
+      url('~/assets/img/header-big.jpg');
+  }
+}
+
+.l-button {
+  display: inline-block;
+  padding: $space-sm $space-lg;
+  border: 2px solid $color-white;
+  border-radius: 100px;
+  text-decoration: none;
+  font-weight: $font-weight-bold;
+  transition: background-color 0.2s, color 0.2s;
+
+  &:hover {
+    background-color: $color-white;
+    color: $color-black;
+  }
+}
+
+svg.l-wave {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: -1px; // hides a sub-pixel gap below the wave
+}
+
+// One entry on the career line
+.l-timeline {
+  $dot-size: 14px;
+  $line-size: 2px;
+
+  @include career-columns;
+
+  position: relative;
+  padding-bottom: $space-2xl;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    bottom: -0.5rem;
+    left: calc(var(--line-position) - #{$line-size * 0.5});
+    width: $line-size;
+    background:
+      linear-gradient($color-primary, $color-primary) no-repeat 0 0 / 100% 100%,
+      $color-line;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    left: calc(var(--line-position) - #{$dot-size * 0.5});
+    width: $dot-size;
+    height: $dot-size;
+    border: $line-size solid $color-primary;
+    border-radius: 50%;
+    background-color: $color-primary;
+    box-shadow: 0 0 0 4px $color-white;
+  }
+
+  // Section headings: the line passes by without a dot.
+  &--heading {
+    padding-bottom: $space-xl;
+
+    > * {
+      grid-column: 2;
+    }
+
+    &::before {
+      top: 0;
+    }
+
+    &:first-child::before {
+      top: calc(-1 * #{$space-lg}); // up to the wave
+    }
+
+    &::after {
+      content: none;
+    }
+  }
+
+  // Last entry: the line ends with its text.
+  &:not(:has(+ .l-timeline))::before {
+    bottom: $space-2xl;
+  }
+
+  // Scrolling draws the line. The insets shrink the tracked area to a thin band at 60% of the
+  // viewport height, so each entry picks up exactly where the previous one stopped.
+  @supports (animation-timeline: view()) {
+    &::before {
+      animation: draw-line linear both;
+      animation-timeline: view(block 59% 40%);
+    }
+
+    &::after {
+      animation: fill-dot linear both;
+      animation-timeline: view(block 59% 40%);
+    }
+  }
+}
+
+@keyframes draw-line {
+  from {
+    background-size: 100% 0%, auto;
+  }
+}
+
+@keyframes fill-dot {
+  from {
+    border-color: $color-line;
+    background-color: $color-white;
+  }
+}
+
+@media print {
+  .l-gradient {
+    background: none;
+    color: inherit;
+  }
+
+  .l-timeline {
+    padding-bottom: $space-md;
+    break-inside: avoid;
+
+    &::before,
+    &::after {
+      animation: none;
+    }
+  }
+
+  .l-wave,
+  .l-button {
+    display: none;
   }
 }

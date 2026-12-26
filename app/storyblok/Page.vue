@@ -4,9 +4,10 @@
 			v-for="bodyBlok in pageData"
 			:key="bodyBlok._uid"
 			:blok="bodyBlok"
+			v-bind="bodyBlok.component === 'landingpage-header' ? { currentWork, contact } : {}"
 		/>
 
-		<LazyTheFooter
+		<TheFooter
 			v-if="footerData"
 			:blok="footerData"
 		/>
@@ -14,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Global, GlobalReference, Page } from '~~/types/types/100825/storyblok-components';
+import type { Global, GlobalReference, Page, TheContent, TheFooter, WorkItem } from '~~/types/types/100825/storyblok-components';
 import type { ISbStoryData } from '@storyblok/js';
 
 type PageBodyItem = NonNullable<Page['body']>[number];
@@ -56,6 +57,13 @@ const footerData = computed(() => {
 		reference => reference.name === 'Footer',
 	)?.content?.global?.[0];
 });
+
+// The landing page header links to the current job and to the contact address.
+const currentWork = computed(() => pageData.value
+	.filter((blok): blok is TheContent => blok.component === 'the-content')
+	.flatMap(blok => blok.body ?? [])
+	.find((blok): blok is WorkItem => blok.component === 'work-item' && !blok.end_date));
+const contact = computed(() => (footerData.value as TheFooter | undefined)?.contact?.[0]);
 
 const schemaData = computed(() => {
 	return globalReferences.value.find(

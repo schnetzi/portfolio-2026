@@ -13,15 +13,19 @@ defineProps<{
 </script>
 
 <style lang="scss">
-@use '~/assets/scss/font' as *;
-@use '~/assets/scss/spacing' as *;
+@use '~/assets/scss/mixins' as *;
 @use '~/assets/scss/variables' as *;
 
 .SkillItem {
-  @extend .fluid-h4;
+  @include fluid-type(18px, $size-heading-h4-maximum);
 
-  margin-bottom: $space-xs;
+  display: inline;
   line-height: 1.5;
   font-family: $font-family-secondary;
+
+  // Slash between items, hidden from screen readers.
+  &:not(:last-child)::after {
+    content: ' / ' / '';
+  }
 }
 </style>

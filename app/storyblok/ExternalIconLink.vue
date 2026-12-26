@@ -3,23 +3,24 @@
 		v-editable="icon"
 		:href="url"
 		class="ExternalIconLink"
+		:class="{ 'ExternalIconLink--swap': icon.icon_hover?.filename }"
 		rel="noopener"
-		target="_blank"
+		:target="isEmail ? undefined : '_blank'"
 		:title="icon.title"
 		:aria-label="icon.title"
 	>
 		<img
 			class="ExternalIconLink__icon"
-			:src="icon.icon.filename ?? undefined"
-			:alt="icon.icon.alt || icon.title"
+			:src="icon.icon?.filename ?? undefined"
+			alt=""
 			width="65"
 			height="65"
-			loading="lazy"
 		>
 		<img
-			class="ExternalIconLink__icon--filled"
-			:src="icon.icon_hover?.filename ?? undefined"
-			:alt="icon.icon_hover?.alt || icon.title"
+			v-if="icon.icon_hover?.filename"
+			class="ExternalIconLink__icon ExternalIconLink__icon--filled"
+			:src="icon.icon_hover.filename"
+			alt=""
 			width="65"
 			height="65"
 		>
@@ -33,37 +34,32 @@ const props = defineProps<{
 	icon: FooterIcon;
 }>();
 
-const url = computed(() => props.icon.link?.linktype === 'email'
-	? `mailto:${props.icon.link.email}`
+const isEmail = computed(() => props.icon.link?.linktype === 'email');
+const url = computed(() => isEmail.value
+	? `mailto:${props.icon.link?.email}`
 	: props.icon.link?.url);
 </script>
 
 <style lang="scss">
-@use '~/assets/scss/spacing' as *;
-@use '~/assets/scss/variables' as *;
-
 .ExternalIconLink {
-  $root: &;
+  display: grid;
+  border-radius: 50%;
 
-  display: inline-block;
-  text-decoration: none;
+  &__icon {
+    grid-area: 1 / 1;
+    transition: opacity 0.2s;
 
-  &:not(:last-of-type) {
-    margin-right: $space-lg;
-  }
-
-  &:hover {
-    #{$root}__icon {
-      display: none;
-    }
-
-    #{$root}__icon--filled {
-      display: block;
+    &--filled {
+      opacity: 0;
     }
   }
 
-  &__icon--filled {
-    display: none;
+  &--swap:is(:hover, :focus-visible) &__icon {
+    opacity: 0;
+
+    &--filled {
+      opacity: 1;
+    }
   }
 }
 </style>

@@ -12,7 +12,6 @@ export default defineNuxtConfig({
 		'@nuxt/fonts',
 		'@nuxt/hints',
 		'@nuxt/image',
-		'@nuxt/scripts',
 		'nuxt-svgo',
 		[
 			'@storyblok/nuxt',
@@ -33,6 +32,7 @@ export default defineNuxtConfig({
 			},
 			meta: [
 				{ name: 'keywords', content: pkg.keywords ? pkg.keywords.join(',') : '' },
+				{ name: 'theme-color', content: '#142542' },
 				{ name: 'robots', content: 'index, nofollow' },
 
 				{ property: 'profile:first_name', content: 'Paul' },
@@ -45,18 +45,22 @@ export default defineNuxtConfig({
 					type: 'image/x-icon',
 					href: '/favicon.ico',
 				},
-				{
-					rel: 'canonical',
-					href: process.env.BASE_URL,
-				},
 			],
 		},
 	},
 	css: [
 		'~/assets/scss/base.scss',
-		'~/assets/scss/font.scss',
 		'~/assets/scss/layout.scss',
 	],
+	runtimeConfig: {
+		public: {
+			siteUrl: process.env.BASE_URL || pkg.author.url,
+		},
+	},
+	// Apache serves this page for unknown URLs. Scripts would replace it with the route of the unknown URL.
+	routeRules: {
+		'/not-found': { prerender: true, noScripts: true },
+	},
 	compatibilityDate: '2025-07-15',
 	eslint: {
 		config: {
@@ -75,8 +79,8 @@ export default defineNuxtConfig({
 			subsets: ['latin'],
 		},
 		families: [
-			{ name: 'Lato', provider: 'google' },
-			{ name: 'Source Code Pro', provider: 'google' },
+			{ name: 'Lato', provider: 'google', preload: true },
+			{ name: 'Source Code Pro', provider: 'google', weights: [400] },
 		],
 	},
 	image: {

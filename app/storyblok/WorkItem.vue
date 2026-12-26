@@ -1,124 +1,90 @@
 <template>
-	<div v-if="blok" v-editable="blok" class="WorkItem">
-		<div class="WorkItem__description">
-			<p class="WorkItem__date">
-				<span v-if="blok.start_date">
-					{{ toMonthAndYear(blok.start_date) }}
-				</span>
-				<span>-</span>
-				<span v-if="blok.end_date">
-					{{ toMonthAndYear(blok.end_date) }}
-				</span>
-				<span v-else>now</span>
-			</p>
-			<h3 class="WorkItem__title">
-				{{ blok.title }} at {{ blok.company_name }}
-			</h3>
-			<!-- eslint-disable vue/no-v-html -->
-			<div
-				class="WorkItem__content"
-				:class="{ 'WorkItem__content--full': !blok.sources }"
-				v-html="blok.description"
+	<article v-editable="blok" class="WorkItem l-timeline">
+		<p class="WorkItem__date">
+			<span>{{ toMonthAndYear(blok.start_date) }} –</span>
+			<span>{{ blok.end_date ? toMonthAndYear(blok.end_date) : 'now' }}</span>
+		</p>
+		<div class="WorkItem__body">
+			<div class="WorkItem__description">
+				<h3 class="WorkItem__title">
+					{{ blok.company_name ? `${blok.title} at ${blok.company_name}` : blok.title }}
+				</h3>
+				<p v-for="paragraph in toParagraphs(blok.description)" :key="paragraph">
+					{{ paragraph }}
+				</p>
+			</div>
+			<AssetItem
+				v-if="blok.image?.filename"
+				class="WorkItem__image"
+				:image="blok.image"
+				:width="400"
 			/>
-			<!-- eslint-enable vue/no-v-html -->
 		</div>
-		<AssetItem
-			v-if="blok.image && blok.image.id"
-			:class="{ 'WorkItem__image--left': leftImage }"
-			class="WorkItem__image"
-			:image="blok.image"
-			resolution="400x0"
-		/>
-	</div>
+	</article>
 </template>
 
 <script lang="ts" setup>
-import { toMonthAndYear } from '~/utils/toMonthAndYear';
 import type { WorkItem } from '~~/types/types/100825/storyblok-components';
 
-withDefaults(defineProps<{
+defineProps<{
 	blok: WorkItem;
-	leftImage?: boolean;
-}>(), {
-	leftImage: false,
-});
+}>();
 </script>
 
 <style lang="scss">
-@use '~/assets/scss/font' as *;
 @use '~/assets/scss/media-queries' as *;
+@use '~/assets/scss/mixins' as *;
 @use '~/assets/scss/spacing' as *;
 @use '~/assets/scss/variables' as *;
 
 .WorkItem {
-  display: flex;
-  flex-direction: column;
-
-  @include tablet {
-    flex-direction: row;
-  }
-
   &__date {
-    @extend .h3;
+    @include heading-3;
 
     display: flex;
-    margin-bottom: $space-sm;
+    flex-wrap: wrap;
+    gap: 0 1ch;
+    margin-bottom: $space-xs;
     color: $color-gray;
     font-family: $font-family-secondary;
 
-    span {
-      /* stylelint-disable-next-line max-nesting-depth */
-      &:not(:first-of-type) {
-        margin-left: $space-2xs;
-      }
+    @include tablet {
+      flex-direction: column;
+      line-height: 1;
     }
   }
 
   &__title {
-    @extend .h4;
+    @include heading-4;
   }
 
-  &__content {
-    max-width: 100%;
-    line-height: 1.45;
-    color: $color-gray;
-    text-align: justify;
-    letter-spacing: $letter-spacing-s;
+  // The text always stays next to the line, so the job titles share one edge.
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: $space-md $space-xl;
+
+    @include desktop {
+      flex-direction: row;
+      align-items: flex-start;
+    }
   }
 
   &__description {
-    order: 1;
+    flex: 1;
 
-    @include tablet {
-      order: 0;
+    p {
+      margin-top: $space-xs;
+      max-width: $width-of-text;
+      color: $color-gray;
     }
   }
 
   &__image {
-    $size-image-spacing: $space-lg;
-
-    display: flex;
-    margin-bottom: $space-md;
-    align-items: center;
-
-    @include tablet {
-      margin-left: $size-image-spacing;
-      max-width: 400px;
-      flex-shrink: 0.4;
-    }
+    max-width: 400px;
 
     @include desktop {
-      flex-shrink: 0;
-    }
-
-    &--left {
-      order: -1;
-
-      /* stylelint-disable-next-line max-nesting-depth */
-      @include tablet {
-        margin-right: $size-image-spacing;
-        margin-left: 0;
-      }
+      flex: 0 0 340px;
     }
   }
 }

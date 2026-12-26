@@ -18,12 +18,13 @@ const richtext = computed(() => props.blok.text
 </script>
 
 <style lang="scss">
-@use '~/assets/scss/font' as *;
+@use '~/assets/scss/mixins' as *;
 @use '~/assets/scss/spacing' as *;
+@use '~/assets/scss/variables' as *;
 
 .Richtext {
   h2 {
-    @extend .h2;
+    @include heading-2;
 
     &:not(:first-of-type) {
       margin-top: $space-xl;
@@ -31,14 +32,16 @@ const richtext = computed(() => props.blok.text
   }
 
   h3 {
-    @extend .h3;
+    @include heading-4;
 
     margin-top: $space-lg;
-    margin-bottom: $space-sm;
+    margin-bottom: $space-xs;
   }
 
   p {
     margin-top: $space-xs;
+    max-width: $width-of-text;
+    color: $color-gray;
   }
 }
 </style>

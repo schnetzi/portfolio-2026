@@ -1,26 +1,28 @@
 <template>
-	<div v-if="blok" v-editable="blok" class="EducationItem">
-		<div class="EducationItem__timeBubble">
-			<LazyTimeBubble
+	<article v-editable="blok" class="EducationItem l-timeline">
+		<div class="EducationItem__time">
+			<TimeBubble
 				v-if="blok.start_year"
 				:from-year="blok.start_year"
 				:to-year="blok.end_year"
 			/>
 		</div>
-		<div class="EducationItem__information">
-			<header>
-				<h3 class="EducationItem__title">
-					{{ blok.title }}<span v-if="blok.degree">, {{ blok.degree }}</span>
-				</h3>
-				<h4 class="EducationItem__university">
-					{{ blok.university }}
-				</h4>
-			</header>
-			<p class="EducationItem__description">
-				{{ blok.description }}
+		<div>
+			<h3 class="EducationItem__title">
+				{{ blok.degree ? `${blok.title}, ${blok.degree}` : blok.title }}
+			</h3>
+			<p class="EducationItem__university">
+				{{ blok.university }}
+			</p>
+			<p
+				v-for="paragraph in toParagraphs(blok.description)"
+				:key="paragraph"
+				class="EducationItem__description"
+			>
+				{{ paragraph }}
 			</p>
 		</div>
-	</div>
+	</article>
 </template>
 
 <script lang="ts" setup>
@@ -33,49 +35,30 @@ defineProps<{
 
 <style lang="scss">
 @use '~/assets/scss/media-queries' as *;
-@use '~/assets/scss/font' as *;
+@use '~/assets/scss/mixins' as *;
 @use '~/assets/scss/spacing' as *;
 @use '~/assets/scss/variables' as *;
 
 .EducationItem {
-  display: flex;
-  flex-direction: column;
-
-  @include tablet {
-    padding: 0;
-    flex-direction: row;
-  }
-
-  &__information {
-    max-width: 100%;
-
-    @include tablet {
-      padding-left: 30px;
-    }
-  }
-
-  &__university {
-    @extend .h4;
-  }
-
-  &__timeBubble {
-    flex-shrink: 0;
-  }
-
-  &__description {
-    max-width: 100%;
-    line-height: 1.45;
-    color: $color-gray;
-    text-align: justify;
-    letter-spacing: $letter-spacing-s;
+  &__time {
+    margin-bottom: $space-sm;
   }
 
   &__title {
-    @extend .h3;
+    @include heading-4;
 
-    margin-bottom: $space-xs;
+    margin-bottom: $space-2xs;
+  }
+
+  &__university {
+    color: $color-primary-dark;
+    font-weight: $font-weight-bold;
+  }
+
+  &__description {
+    margin-top: $space-xs;
+    max-width: $width-of-text;
     color: $color-gray;
-    font-weight: $font-weight-regular;
   }
 }
 </style>

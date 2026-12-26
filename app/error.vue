@@ -1,25 +1,15 @@
 <template>
-	<div>
-		<TheHeader v-if="error?.statusMessage" :blok="{ title: error?.statusMessage }" />
-		<div class="l-wrapper">
-			<a @click="handleError()">Back to the homepage</a>
-		</div>
-	</div>
+	<NotFound :title="title" :status="error.statusCode ?? 500" />
 </template>
 
 <script setup lang="ts">
 import type { NuxtError } from '#app';
 
-defineProps<{
+const props = defineProps<{
 	error: NuxtError;
 }>();
 
-const handleError = () => clearError({ redirect: '/' });
-</script>
+const title = computed(() => props.error.statusMessage || 'Something went wrong');
 
-<style lang="scss" scoped>
-a {
-  text-decoration: underline;
-  cursor: pointer;
-}
-</style>
+useHead({ title });
+</script>

@@ -1,6 +1,6 @@
 <template>
 	<div class="AvatarImage">
-		<LazyAssetItem :image="image" resolution="185x185" />
+		<AssetItem :image="image" :width="185" eager />
 	</div>
 </template>
 
@@ -14,10 +14,8 @@ defineProps<{
 
 <style lang="scss">
 .AvatarImage {
-  $avatar-size: 185px;
-
-  width: $avatar-size;
-  height: $avatar-size;
+  width: clamp(7.5rem, 24vw, 185px);
+  aspect-ratio: 1;
   overflow: hidden;
   border-radius: 50%;
 }

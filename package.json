@@ -39,14 +39,14 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "test": "node --test tests/*.test.ts"
   },
   "dependencies": {
     "@nuxt/eslint": "^1.13.0",
     "@nuxt/fonts": "^0.13.0",
     "@nuxt/hints": "^1.0.0-alpha.5",
     "@nuxt/image": "^2.0.0",
-    "@nuxt/scripts": "^0.13.2",
     "@storyblok/nuxt": "^9.0.0",
     "@unhead/vue": "^2.1.2",
     "eslint": "^9.39.2",

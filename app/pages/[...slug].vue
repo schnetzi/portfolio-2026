@@ -29,9 +29,9 @@ if (!story.value) {
 	});
 }
 
-const openGraphBlok = computed(() => {
-	return story.value?.content?.openGraph?.[0];
-});
+const openGraphBlok = computed(() => story.value?.content?.openGraph?.[0]);
 
-useOpenGraph(openGraphBlok);
+const pageTitle = computed(() => `${story.value?.name} - Paul Schnetzinger`);
+
+useOpenGraph(openGraphBlok, slug === 'index' ? undefined : pageTitle);
 </script>

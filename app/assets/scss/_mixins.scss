@@ -1,41 +1,80 @@
 @use 'sass:math';
-@use 'sass:meta';
+@use 'media-queries' as *;
+@use 'spacing' as *;
 @use 'variables' as *;
 
-@function strip-unit($number) {
-  @if meta.type-of($number) == 'number' and not math.is-unitless($number) {
-    @return math.div($number, ($number * 0 + 1));
-  }
-
-  @return $number;
+@function to-rem($px) {
+  @return math.div($px, 16px) * 1rem;
 }
 
+// Scales linearly between two viewport widths. The rem part keeps browser zoom and font settings working.
 @mixin fluid-type(
-  $min-font-size,
-  $max-font-size,
-  $propertyName: 'font-size',
+  $min-size,
+  $max-size,
+  $property: 'font-size',
   $min-vw: $width-of-page-minimum,
   $max-vw: $width-of-page-maximum
 ) {
-  $u1: math.unit($min-vw);
-  $u2: math.unit($max-vw);
-  $u3: math.unit($min-font-size);
-  $u4: math.unit($max-font-size);
+  $slope: math.div($max-size - $min-size, $max-vw - $min-vw);
+  $intercept: $min-size - $slope * $min-vw;
 
-  @if $u1==$u2 and $u1==$u3 and $u1==$u4 {
-    & {
-      #{$propertyName}: $min-font-size;
+  #{$property}: clamp(
+    #{to-rem($min-size)},
+    #{to-rem($intercept)} + #{$slope * 100vw},
+    #{to-rem($max-size)}
+  );
+}
 
-      @media screen and (min-width: $min-vw) {
-        #{$propertyName}: calc(
-          #{$min-font-size} + #{strip-unit($max-font-size - $min-font-size)} *
-            ((100vw - #{$min-vw}) / #{strip-unit($max-vw - $min-vw)})
-        );
-      }
+@mixin heading-1 {
+  @include fluid-type($size-heading-h1-minimum, $size-heading-h1-maximum);
 
-      @media screen and (min-width: $max-vw) {
-        #{$propertyName}: $max-font-size;
-      }
-    }
+  line-height: 1.1;
+  letter-spacing: 1px;
+  font-weight: $font-weight-bold;
+}
+
+@mixin heading-2 {
+  @include fluid-type($size-heading-h2-minimum, $size-heading-h2-maximum);
+
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: $font-weight-bold;
+}
+
+@mixin heading-3 {
+  @include fluid-type($size-heading-h3-minimum, $size-heading-h3-maximum);
+
+  line-height: 1.2;
+  letter-spacing: 0.3px;
+  font-weight: $font-weight-regular;
+}
+
+@mixin heading-4 {
+  @include fluid-type($size-heading-h4-minimum, $size-heading-h4-maximum);
+
+  line-height: 1.3;
+  letter-spacing: $letter-spacing-s;
+  font-weight: $font-weight-bold;
+}
+
+// The page grid: dates and labels on the left, text on the right, the career line in between.
+@mixin career-columns {
+  --line-position: 7px;
+
+  padding-left: $space-lg;
+
+  @include tablet {
+    --column-gap: #{$space-lg};
+    --line-position: calc(#{$width-of-timeline-aside} + var(--column-gap) - 1.5rem);
+
+    display: grid;
+    padding-left: 0;
+    grid-template-columns: $width-of-timeline-aside minmax(0, 1fr);
+    column-gap: var(--column-gap);
+  }
+
+  @include desktop {
+    --column-gap: calc(2 * #{$space-lg});
   }
 }

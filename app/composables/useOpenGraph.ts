@@ -1,58 +1,32 @@
 import type { OpenGraph } from '~~/types/types/100825/storyblok-components';
-import type { StoryblokAsset } from '~~/types/types/storyblok';
 
-export const useOpenGraph = (blok: Ref<OpenGraph>) => {
-	const data = computed(() => toValue(blok));
+export const useOpenGraph = (blok: Ref<OpenGraph | undefined>, pageTitle?: Ref<string>) => {
+	const route = useRoute();
+	const { siteUrl } = useRuntimeConfig().public;
 
-	const getImagePath = (image: StoryblokAsset, format: 'jpg' | 'webp') => {
-		if (!image?.filename) {
-			return '';
-		}
+	// Apache serves the generated folders with a trailing slash and redirects everything else.
+	const url = computed(() => new URL(route.path.replace(/\/?$/, '/'), siteUrl).href);
+	const image = computed(() => transformImage(blok.value?.image?.filename, '600x600/filters:format(jpeg)'));
+	const imageAlt = computed(() => blok.value?.image?.alt || blok.value?.image?.name);
 
-		return transformImage(image.filename, `600x600/filters:format(${format})`);
-	};
+	useHead({
+		...(pageTitle && { title: pageTitle }),
+		link: [{ rel: 'canonical', href: url }],
+	});
 
-	useHead(() => {
-		const content = data.value;
-
-		if (!content || Object.keys(content).length === 0 || content.image === undefined) {
-			return {};
-		}
-
-		const jpgPath = getImagePath(content.image, 'jpg');
-		const webpPath = getImagePath(content.image, 'webp');
-		const width = '600';
-		const height = '600';
-
-		return {
-			meta: [
-				// --- JPG Version ---
-				{ property: 'og:image', content: jpgPath },
-				{ property: 'og:image:secure_url', content: jpgPath },
-				{ property: 'og:image:width', content: width },
-				{ property: 'og:image:height', content: height },
-				{ property: 'og:image:type', content: 'image/jpg' },
-				{ property: 'og:image:alt', content: content.image?.name },
-
-				// --- WebP Version ---
-				{ property: 'og:image', content: webpPath },
-				{ property: 'og:image:secure_url', content: webpPath },
-				{ property: 'og:image:width', content: width },
-				{ property: 'og:image:height', content: height },
-				{ property: 'og:image:type', content: 'image/webp' },
-				{ property: 'og:image:alt', content: content.image?.name },
-
-				// --- Twitter Card ---
-				{ name: 'twitter:card', content: 'summary' },
-				{ name: 'twitter:site', content: content.twitter_handle },
-				{ name: 'twitter:creator', content: content.twitter_handle },
-				{ name: 'twitter:title', content: content.title },
-				{ name: 'twitter:description', content: content.description },
-				{ name: 'twitter:image:src', content: jpgPath },
-				{ name: 'twitter:image:width', content: width },
-				{ name: 'twitter:image:height', content: height },
-				{ name: 'twitter:image:alt', content: content.image?.name },
-			],
-		};
+	useSeoMeta({
+		description: () => blok.value?.description,
+		ogType: pageTitle ? 'website' : 'profile',
+		ogUrl: url,
+		ogTitle: () => pageTitle?.value ?? blok.value?.title,
+		ogDescription: () => blok.value?.description,
+		ogImage: () => image.value || undefined,
+		ogImageType: 'image/jpeg',
+		ogImageWidth: 600,
+		ogImageHeight: 600,
+		ogImageAlt: imageAlt,
+		twitterCard: 'summary',
+		twitterSite: () => blok.value?.twitter_handle,
+		twitterCreator: () => blok.value?.twitter_handle,
 	});
 };

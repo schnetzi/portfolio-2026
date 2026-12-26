@@ -9,12 +9,11 @@ $size-heading-h1-maximum: 80px;
 $size-heading-h2-minimum: 30px;
 $size-heading-h2-maximum: 42px;
 $size-heading-h3-minimum: 24px;
-$size-heading-h3-maximum: 28px;
+$size-heading-h3-maximum: 32px;
 $size-heading-h4-minimum: 20px;
 $size-heading-h4-maximum: 24px;
 
-$size-default-font-minimum: 18px;
-$size-default-font-maximum: 26px;
+$size-default-font: 1.125rem; // 18px
 
 $size-border-radius: 2px;
 
@@ -25,13 +24,18 @@ $color-white: #ffffff;
 $color-black: #142542;
 $color-gray: #59667b;
 
+$color-line: #d5dee6;
+
 $color-primary: #00aba9;
+$color-primary-dark: #0b7376;
+$color-artwork-shade: #3f99a5;
 
 $width-of-page-minimum: 400px;
 $width-of-page-maximum: 1200px;
 $width-of-page-content: 1100px;
 $width-of-content-block-s: 600px;
-$width-of-content-block-m: 800px;
+$width-of-text: 65ch;
+$width-of-timeline-aside: 12.5rem;
 $width-of-footer-content-block: 870px;
 
 $width-of-outer-space: $space-lg;

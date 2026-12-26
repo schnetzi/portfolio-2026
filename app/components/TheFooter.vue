@@ -1,42 +1,32 @@
 <template>
-	<footer v-editable="blok" class="TheFooter">
-		<SvgoWaveFooter
-			class="TheFooter__backgroundWave"
-			aria-hidden="true"
-		/>
+	<footer v-editable="blok" class="TheFooter l-gradient">
+		<SvgoWaveFooter class="TheFooter__backgroundWave" aria-hidden="true" />
 
-		<LazyFooterContact
-			v-if="footerContactData"
-			:blok="footerContactData"
-			class="TheFooter__FooterContact"
-		/>
+		<FooterContact v-if="footerContactData" :blok="footerContactData" />
 
-		<section class="TheFooter__icons">
-			<LazyExternalIconLink
-				v-for="icon in externalIcons"
+		<div class="TheFooter__icons">
+			<ExternalIconLink
+				v-for="icon in blok.externalIcons"
 				:key="icon._uid"
 				:icon="icon"
 			/>
-		</section>
+		</div>
 
-		<section class="TheFooter__navigation" role="navigation">
-			<ClientOnly>
-				<span>&copy;{{ new Date().getFullYear() }}</span>
-			</ClientOnly>
+		<nav class="TheFooter__navigation" aria-label="Footer">
+			<!-- Generated at build time, so the year can differ in the browser. -->
+			<span data-allow-mismatch="text">&copy; {{ new Date().getFullYear() }}</span>
 			<NuxtLink to="/">{{ blok.copyright }}</NuxtLink>
 
 			<template v-for="link in blok.links" :key="link._uid">
-				<template v-if="link.link && link.link.cached_url">
-					|
-					<NuxtLink
-						:to="link.link.cached_url"
-						class="TheFooter__link"
-					>
-						{{ link.link.cached_url }}
-					</NuxtLink>
-				</template>
+				<NuxtLink
+					v-if="link.link?.cached_url"
+					:to="link.link.cached_url"
+					class="TheFooter__link"
+				>
+					{{ link.link.cached_url }}
+				</NuxtLink>
 			</template>
-		</section>
+		</nav>
 	</footer>
 </template>
 
@@ -47,57 +37,37 @@ const props = defineProps<{
 	blok: TheFooter;
 }>();
 
-const externalIcons = computed(() => {
-	return props.blok.externalIcons || [];
-});
-
-const footerContactData = computed(() => {
-	return props.blok.contact?.[0] ?? null;
-});
+const footerContactData = computed(() => props.blok.contact?.[0]);
 </script>
 
 <style lang="scss">
-@use 'sass:color';
 @use '~/assets/scss/spacing' as *;
-@use '~/assets/scss/variables' as *;
 
 .TheFooter {
   margin-top: $space-lg;
-  // Ensure this image exists in your public/ or assets/ folder
-  background-image: url('~/assets/img/header-big.jpg');
-  background-size: cover;
-  color: $color-white;
-
-  a,
-  a:visited {
-    color: $color-white;
-
-    &:hover {
-      color: color.adjust($color-white, $lightness: -10%);
-    }
-  }
 
   &__backgroundWave {
-    margin-top: -1px; // fix to not have a blue line
-    // Stroke works here because we are using a real SVG component, not an <img> tag
-    stroke: $color-white;
+    display: block;
+    margin-bottom: $space-xl;
     width: 100%;
     height: auto;
-  }
-
-  &__FooterContact {
-    margin-top: $space-xl;
+    transform: translateY(-1px); // hides a sub-pixel gap above the wave
   }
 
   &__icons {
+    display: flex;
+    justify-content: center;
+    gap: $space-lg;
     margin-top: $space-2xl;
-    margin-bottom: $space-lg;
-    text-align: center;
+    margin-bottom: $space-xl;
   }
 
   &__navigation {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: $space-xs $space-md;
     padding-bottom: $space-xl;
-    text-align: center;
   }
 
   &__link {

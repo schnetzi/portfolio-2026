@@ -1,9 +1,11 @@
 <template>
 	<NuxtPicture
+		:src="image.filename ?? undefined"
 		:width="width"
 		:height="height"
-		:src="path"
-		:img-attrs="{ alt: image.alt, title: image.alt, loading: 'lazy' }"
+		:sizes="`${width}px`"
+		densities="x1 x2"
+		:img-attrs="{ alt: image.alt ?? '', loading: eager ? 'eager' : 'lazy', fetchpriority: eager ? 'high' : undefined }"
 		class="AssetItem"
 	/>
 </template>
@@ -13,18 +15,21 @@ import type { StoryblokAsset } from '~~/types/types/storyblok';
 
 const props = defineProps<{
 	image: StoryblokAsset;
-	resolution: string;
+	width: number;
+	eager?: boolean;
 }>();
 
-const path = computed(() => props.image.filename);
-const resolutionArray = computed(() => props.resolution.split('x'));
-const width = computed(() => resolutionArray.value[0]);
-const height = computed(() => resolutionArray.value[1]);
+const height = computed(() => {
+	const ratio = getAssetRatio(props.image.filename);
+
+	return ratio && Math.round(props.width / ratio);
+});
 </script>
 
 <style lang="scss">
 .AssetItem {
   img {
+    display: block;
     max-width: 100%;
     height: auto;
   }

@@ -6,7 +6,7 @@
 		<p class="FooterContact__text">
 			{{ blok.subtitle }}
 		</p>
-		<a :href="mailableEmail" :title="blok.call_to_action_text">
+		<a v-if="email" :href="`mailto:${email}?subject=Request%20from%20Website`" class="l-button">
 			{{ blok.call_to_action_text }}
 		</a>
 	</div>
@@ -19,40 +19,33 @@ const props = defineProps<{
 	blok: FooterContact;
 }>();
 
-const mailableEmail = computed(() => `mailto:${props.blok.call_to_action_link?.email}?subject=Request%20from%20Website`);
+const email = computed(() => props.blok.call_to_action_link?.email);
 </script>
 
 <style lang="scss">
-@use '~/assets/scss/font' as *;
-@use '~/assets/scss/media-queries' as *;
+@use '~/assets/scss/mixins' as *;
 @use '~/assets/scss/spacing' as *;
 @use '~/assets/scss/variables' as *;
 
 .FooterContact {
-  @include desktop {
-    text-align: center;
-  }
+  text-align: center;
 
   &__title {
-    @extend .h2;
+    @include heading-2;
 
     margin-bottom: $space-md;
   }
 
   &__text {
-    margin-bottom: $space-xs;
+    @include fluid-type($size-heading-h4-minimum, $size-heading-h3-maximum);
+
+    margin-right: auto;
+    margin-bottom: $space-lg;
+    margin-left: auto;
     max-width: $width-of-footer-content-block;
     line-height: 1.3;
-    font-size: $size-heading-h4-minimum;
-
-    @include tablet {
-      font-size: $size-heading-h4-maximum;
-    }
-
-    @include desktop {
-      margin-right: auto;
-      margin-left: auto;
-    }
+    letter-spacing: 0.3px;
+    text-wrap: balance;
   }
 }
 </style>
