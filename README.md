@@ -29,5 +29,5 @@ npm test         # checks the source and the generated site against the content 
 ## Deployment
 
 Publishing a GitHub release generates the site and copies it to the server (`.github/workflows/deploy.yml`).
-The new version is live after about a minute. The workflow then waits ten minutes before it deletes the old files, because cached pages may still use them.
+The new version is live after about a minute. The workflow then waits five minutes before it deletes the old files, because cached pages may still use them.
 Published changes in Storyblok also need a new release, because the pages are static.

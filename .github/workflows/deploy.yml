@@ -58,7 +58,7 @@ jobs:
 
       # Cached pages still need the previous stylesheets for a few minutes.
       - name: Wait for Caches
-        run: sleep 600
+        run: sleep 300
 
       - name: Delete Old Files
         uses: easingthemes/ssh-deploy@main
