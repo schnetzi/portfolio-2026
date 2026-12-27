@@ -1,21 +1,28 @@
 <template>
 	<ProjectFigure caption="Try the rule: pick a day for the lab">
-		<fieldset class="BookingCalendar">
-			<legend class="ProjectFigure__label">
-				Example: the lab needs two full working days before the check-up.
-			</legend>
-			<ol>
-				<li v-for="(day, index) in days" :key="index" :class="dayClasses(index)">
-					<span aria-hidden="true">{{ day.charAt(0) }}</span>
-					<input v-if="index < 5" type="radio" name="lab-day" :value="index" :checked="index === 2" :aria-label="outcomes[index]">
-					<strong v-if="isWorkingDay(index)" aria-hidden="true">Check-up</strong>
-					<strong v-if="index < 5" class="BookingCalendar__lab" aria-hidden="true">Lab</strong>
-				</li>
-			</ol>
-			<!-- Screen readers get the same sentence as the name of each day. -->
-			<p v-for="(outcome, lab) in outcomes" :key="lab" :class="`BookingCalendar__outcome BookingCalendar__outcome--${lab}`" aria-hidden="true">
-				{{ outcome }}
-			</p>
+		<div class="BookingCalendar">
+			<fieldset>
+				<legend class="ProjectFigure__label">
+					Example: the lab needs two full working days before the check-up.
+				</legend>
+				<ol>
+					<li v-for="(day, index) in days" :key="index" :class="dayClasses(index)">
+						<span aria-hidden="true">{{ day.charAt(0) }}</span>
+						<input v-if="index < 5" type="radio" name="lab-day" :value="index" :checked="index === 2" :aria-label="`Lab on ${day}`">
+						<strong v-if="isWorkingDay(index)" aria-hidden="true">Check-up</strong>
+						<strong v-if="index < 5" class="BookingCalendar__lab" aria-hidden="true">Lab</strong>
+					</li>
+				</ol>
+			</fieldset>
+			<label>
+				<input type="checkbox" name="holiday">
+				The second Monday is a public holiday
+			</label>
+			<div role="status">
+				<p v-for="booking in bookings" :key="booking.id" :class="`BookingCalendar__outcome BookingCalendar__outcome--${booking.id}`">
+					{{ booking.outcome }}
+				</p>
+			</div>
 			<ul aria-hidden="true">
 				<li class="BookingCalendar__lead">
 					Lab lead time
@@ -24,39 +31,47 @@
 					Not a working day
 				</li>
 			</ul>
-		</fieldset>
+		</div>
 	</ProjectFigure>
 </template>
 
 <script setup lang="ts">
 const leadDays = 2;
+const holiday = 7;
 
 const week = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const days = [...week, ...week];
 
 const isWorkingDay = (index: number) => index % 7 < 5;
 
-// One entry per day the lab can be on: the working days after it, first the lead time, then the check-up.
-const bookings = [0, 1, 2, 3, 4].map((lab) => {
-	const next = days.map((_, index) => index).filter(index => index > lab && isWorkingDay(index));
+// Every combination visitors can pick: the lab on one of five days, with and without the holiday.
+const bookings = [false, true].flatMap(withHoliday => [0, 1, 2, 3, 4].map((lab) => {
+	const next = days.map((_, index) => index).filter(index => index > lab && isWorkingDay(index) && !(withHoliday && index === holiday));
+	const checkUp = next[leadDays]!;
 
-	return { lead: next.slice(0, leadDays), checkUp: next[leadDays]! };
-});
+	return {
+		id: `${lab}${withHoliday ? '-holiday' : ''}`,
+		lab,
+		lead: next.slice(0, leadDays),
+		checkUp,
+		outcome: `Lab on ${days[lab]}, check-up on ${checkUp > 6 ? 'the next ' : ''}${days[checkUp]}`,
+	};
+}));
 
-const outcomes = bookings.map(({ checkUp }, lab) => `Lab on ${days[lab]}, check-up on ${checkUp > 6 ? 'the next ' : ''}${days[checkUp]}`);
-
-// Every day knows its part in every booking, so the styles only have to look at the picked day.
+// Every day knows its part in every booking, so the styles only have to look at what is picked.
 const dayClasses = (index: number) => [
-	{ BookingCalendar__closed: !isWorkingDay(index) },
-	...bookings.flatMap(({ lead, checkUp }, lab) => [
-		{ [`BookingCalendar__lead--${lab}`]: lead.includes(index) },
-		{ [`BookingCalendar__visit--${lab}`]: index === lab || index === checkUp },
+	{ BookingCalendar__closed: !isWorkingDay(index), BookingCalendar__holiday: index === holiday },
+	...bookings.flatMap(({ id, lab, lead, checkUp }) => [
+		{ [`BookingCalendar__lead--${id}`]: lead.includes(index) },
+		{ [`BookingCalendar__visit--${id}`]: index === lab || index === checkUp },
 	]),
 ];
 </script>
 
 <style>
 .BookingCalendar {
+	--hatching: repeating-linear-gradient(135deg, transparent 0 5px, var(--line) 5px 6px);
+
 	ol {
 		display: grid;
 		grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -83,7 +98,7 @@ const dayClasses = (index: number) => [
 	}
 
 	/* The whole day is clickable, the circle only shows that it can be picked. */
-	input {
+	ol input {
 		appearance: none;
 		width: min(1rem, 100%);
 		aspect-ratio: 1;
@@ -98,10 +113,31 @@ const dayClasses = (index: number) => [
 			inset: 0;
 		}
 
-		&:checked {
-			position: absolute;
-			opacity: 0;
-		}
+	}
+
+	label {
+		display: flex;
+		align-items: baseline;
+		gap: 0.625rem;
+		padding-block: 0.375rem;
+		width: fit-content;
+		cursor: pointer;
+	}
+
+	label input {
+		flex: none;
+		width: 1.125rem;
+		height: 1.125rem;
+		accent-color: var(--accent);
+		translate: 0 0.1875rem;
+	}
+
+	[role='status'] {
+		margin-top: 0.75rem;
+	}
+
+	&:has([name='holiday']:checked) .BookingCalendar__holiday {
+		--day: var(--hatching);
 	}
 
 	li:has(input:hover) {
@@ -115,6 +151,7 @@ const dayClasses = (index: number) => [
 
 	strong {
 		display: none;
+		pointer-events: none; /* clicks go to the day below */
 		writing-mode: vertical-rl;
 		rotate: 180deg;
 		white-space: nowrap;
@@ -126,11 +163,16 @@ const dayClasses = (index: number) => [
 		}
 	}
 
-	&:has([value='0']:checked) .BookingCalendar__lead--0,
-	&:has([value='1']:checked) .BookingCalendar__lead--1,
-	&:has([value='2']:checked) .BookingCalendar__lead--2,
-	&:has([value='3']:checked) .BookingCalendar__lead--3,
-	&:has([value='4']:checked) .BookingCalendar__lead--4 {
+	&:not(:has([name='holiday']:checked)):has([value='0']:checked) .BookingCalendar__lead--0,
+	&:not(:has([name='holiday']:checked)):has([value='1']:checked) .BookingCalendar__lead--1,
+	&:not(:has([name='holiday']:checked)):has([value='2']:checked) .BookingCalendar__lead--2,
+	&:not(:has([name='holiday']:checked)):has([value='3']:checked) .BookingCalendar__lead--3,
+	&:not(:has([name='holiday']:checked)):has([value='4']:checked) .BookingCalendar__lead--4,
+	&:has([name='holiday']:checked):has([value='0']:checked) .BookingCalendar__lead--0-holiday,
+	&:has([name='holiday']:checked):has([value='1']:checked) .BookingCalendar__lead--1-holiday,
+	&:has([name='holiday']:checked):has([value='2']:checked) .BookingCalendar__lead--2-holiday,
+	&:has([name='holiday']:checked):has([value='3']:checked) .BookingCalendar__lead--3-holiday,
+	&:has([name='holiday']:checked):has([value='4']:checked) .BookingCalendar__lead--4-holiday {
 		--day: var(--line);
 
 		border-style: dashed;
@@ -143,14 +185,28 @@ const dayClasses = (index: number) => [
 		}
 	}
 
-	&:has([value='0']:checked) .BookingCalendar__visit--0,
-	&:has([value='1']:checked) .BookingCalendar__visit--1,
-	&:has([value='2']:checked) .BookingCalendar__visit--2,
-	&:has([value='3']:checked) .BookingCalendar__visit--3,
-	&:has([value='4']:checked) .BookingCalendar__visit--4 {
+	&:not(:has([name='holiday']:checked)):has([value='0']:checked) .BookingCalendar__visit--0,
+	&:not(:has([name='holiday']:checked)):has([value='1']:checked) .BookingCalendar__visit--1,
+	&:not(:has([name='holiday']:checked)):has([value='2']:checked) .BookingCalendar__visit--2,
+	&:not(:has([name='holiday']:checked)):has([value='3']:checked) .BookingCalendar__visit--3,
+	&:not(:has([name='holiday']:checked)):has([value='4']:checked) .BookingCalendar__visit--4,
+	&:has([name='holiday']:checked):has([value='0']:checked) .BookingCalendar__visit--0-holiday,
+	&:has([name='holiday']:checked):has([value='1']:checked) .BookingCalendar__visit--1-holiday,
+	&:has([name='holiday']:checked):has([value='2']:checked) .BookingCalendar__visit--2-holiday,
+	&:has([name='holiday']:checked):has([value='3']:checked) .BookingCalendar__visit--3-holiday,
+	&:has([name='holiday']:checked):has([value='4']:checked) .BookingCalendar__visit--4-holiday {
 		--day: var(--accent);
 
 		color: var(--page);
+
+		/* The label replaces the circle, the day stays clickable. */
+		input {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			aspect-ratio: auto;
+			opacity: 0;
+		}
 
 		&:has(:checked) .BookingCalendar__lab,
 		&:not(:has(:checked)) strong:not(.BookingCalendar__lab) {
@@ -158,11 +214,16 @@ const dayClasses = (index: number) => [
 		}
 	}
 
-	&:has([value='0']:checked) .BookingCalendar__outcome--0,
-	&:has([value='1']:checked) .BookingCalendar__outcome--1,
-	&:has([value='2']:checked) .BookingCalendar__outcome--2,
-	&:has([value='3']:checked) .BookingCalendar__outcome--3,
-	&:has([value='4']:checked) .BookingCalendar__outcome--4 {
+	&:not(:has([name='holiday']:checked)):has([value='0']:checked) .BookingCalendar__outcome--0,
+	&:not(:has([name='holiday']:checked)):has([value='1']:checked) .BookingCalendar__outcome--1,
+	&:not(:has([name='holiday']:checked)):has([value='2']:checked) .BookingCalendar__outcome--2,
+	&:not(:has([name='holiday']:checked)):has([value='3']:checked) .BookingCalendar__outcome--3,
+	&:not(:has([name='holiday']:checked)):has([value='4']:checked) .BookingCalendar__outcome--4,
+	&:has([name='holiday']:checked):has([value='0']:checked) .BookingCalendar__outcome--0-holiday,
+	&:has([name='holiday']:checked):has([value='1']:checked) .BookingCalendar__outcome--1-holiday,
+	&:has([name='holiday']:checked):has([value='2']:checked) .BookingCalendar__outcome--2-holiday,
+	&:has([name='holiday']:checked):has([value='3']:checked) .BookingCalendar__outcome--3-holiday,
+	&:has([name='holiday']:checked):has([value='4']:checked) .BookingCalendar__outcome--4-holiday {
 		display: block;
 	}
 
@@ -210,11 +271,15 @@ const dayClasses = (index: number) => [
 }
 
 .BookingCalendar__closed {
-	--day: repeating-linear-gradient(135deg, transparent 0 5px, var(--line) 5px 6px);
+	--day: var(--hatching);
 }
 
 /* High contrast modes replace all colours, so set the ones that carry meaning. */
 @media (forced-colors: active) {
+	.BookingCalendar {
+		--hatching: repeating-linear-gradient(135deg, transparent 0 5px, GrayText 5px 6px);
+	}
+
 	.BookingCalendar li,
 	.BookingCalendar ul li::before {
 		--line: GrayText;
@@ -225,7 +290,7 @@ const dayClasses = (index: number) => [
 		forced-color-adjust: none;
 	}
 
-	.BookingCalendar input {
+	.BookingCalendar ol input {
 		border-color: CanvasText;
 		background-color: Canvas;
 	}

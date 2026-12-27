@@ -42,7 +42,7 @@ test('the generated homepage has no scripts', { skip: !existsSync(homepage) }, (
 // Fails when a project was recreated in Storyblok and its id in WorkProject.vue no longer matches, or when ids are mixed up.
 test('every figure belongs to its project', { skip: !existsSync(homepage) }, () => {
 	const projects = readFileSync(homepage, 'utf8').split('<article').slice(1).map(html => html.split('</article>')[0]!);
-	const figures = { OnboardingFigure: /portal/i, BookingCalendar: /booking/i, RedactionFigure: /AI data/i };
+	const figures = { BookingCalendar: /booking/i, RedactionFigure: /AI data/i };
 
 	for (const [figure, title] of Object.entries(figures)) {
 		const matches = projects.filter(html => html.includes(`class="${figure}`));

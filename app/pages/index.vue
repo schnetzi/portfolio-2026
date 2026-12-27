@@ -99,9 +99,13 @@
 							{{ site.contact_heading }}
 						</h2>
 						<p class="HomePage__actions">
-							<a :href="`mailto:${site.email}`" class="HomePage__button">{{ site.email }}</a>
+							<a :href="`mailto:${site.email}`" class="HomePage__button">Let’s talk</a>
 							<a :href="site.github">GitHub</a>
 							<a :href="site.linkedin">LinkedIn</a>
+						</p>
+						<!-- Only on paper, where the button is of no use -->
+						<p class="HomePage__address">
+							{{ site.email }}
 						</p>
 					</div>
 				</div>
@@ -465,10 +469,6 @@ h1.HomePage__reveal {
 		max-width: 62ch;
 	}
 
-	h3 + p,
-	dd {
-		color: var(--muted);
-	}
 }
 
 .HomePage__career {
@@ -505,7 +505,6 @@ h1.HomePage__reveal {
 	p:last-child {
 		margin-top: 0.5rem;
 		max-width: 62ch;
-		color: var(--muted);
 	}
 }
 
@@ -528,10 +527,6 @@ h1.HomePage__reveal {
 		margin-bottom: 0.5rem;
 		font-size: 1.125rem;
 		line-height: 1.3;
-	}
-
-	p {
-		color: var(--muted);
 	}
 }
 
@@ -568,6 +563,15 @@ h1.HomePage__reveal {
 		font-weight: 700;
 	}
 
+	.HomePage__address {
+		display: none;
+		margin-top: 1rem;
+
+		@media print {
+			display: block;
+		}
+	}
+
 	h2 {
 		max-width: 26ch;
 		font-size: clamp(1.75rem, 3.6vw, 2.5rem);
@@ -582,20 +586,6 @@ h1.HomePage__reveal {
 		&::before,
 		.HomePage__node::before {
 			display: none;
-		}
-
-		/* On paper only the email address is useful. */
-		.HomePage__actions {
-			display: block;
-		}
-
-		.HomePage__actions a:not(.HomePage__button) {
-			display: none;
-		}
-
-		.HomePage__button {
-			padding: 0;
-			background: none;
 		}
 	}
 }

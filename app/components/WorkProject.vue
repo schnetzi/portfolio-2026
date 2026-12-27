@@ -36,7 +36,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 import type { Project } from '~/composables/useSite';
-import { BookingCalendar, OnboardingFigure, RedactionFigure } from '#components';
+import { BookingCalendar, RedactionFigure } from '#components';
 
 const props = defineProps<{
 	project: Project;
@@ -45,7 +45,6 @@ const props = defineProps<{
 
 // Figures belong to one project each. The keys are the ids of the projects in Storyblok, which stay the same when texts or the order change.
 const figures: Record<string, Component> = {
-	'148c9131-b7ab-417c-82f8-176cb411c096': OnboardingFigure,
 	'991ee68e-1f83-46e8-a07a-fe7bbdf1397b': BookingCalendar,
 	'af0f39b6-9fb4-4ef4-be8f-9331ba7d8893': RedactionFigure,
 };
@@ -57,7 +56,7 @@ const figure = figures[props.project._uid];
 .WorkProject {
 	--title: clamp(1.75rem, 3.6vw, 2.5rem);
 
-	row-gap: 1.25rem;
+	row-gap: 2rem;
 
 	header {
 		break-inside: avoid;
@@ -72,16 +71,15 @@ const figure = figures[props.project._uid];
 
 	dl {
 		display: grid;
-		gap: 1.25rem;
+		gap: 1.75rem;
 		max-width: 62ch;
 	}
 
+	/* The label is quiet, the text is what people came for. */
 	dt {
-		font-weight: 700;
-	}
-
-	dd {
+		margin-bottom: 0.25rem;
 		color: var(--muted);
+		font-size: 1rem;
 	}
 
 	dd ul {
@@ -91,7 +89,7 @@ const figure = figures[props.project._uid];
 	}
 
 	dd li {
-		margin-top: 0.375rem;
+		margin-top: 0.5rem;
 	}
 
 	@media (width >= 56rem) {
@@ -107,11 +105,11 @@ const figure = figures[props.project._uid];
 }
 
 .WorkProject__result {
-	margin-top: 0.75rem;
+	margin-top: 1rem;
 	max-width: 38ch;
 	color: var(--accent);
 	font-size: clamp(1.25rem, 2.2vw, 1.5rem);
-	font-weight: 700;
+	font-weight: 500;
 	line-height: 1.35;
 }
 

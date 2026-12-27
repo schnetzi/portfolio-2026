@@ -4,7 +4,7 @@ Portfolio built with Nuxt 4 as a static site. Visitors only get HTML and CSS, no
 
 - Text: Storyblok space 100825, story `portfolio`. `npm run dev` shows drafts, a generated site shows published content.
 - Section titles, photo and `public/share.png`: in this repository
-- Project figures: `OnboardingFigure`, `BookingCalendar` and `RedactionFigure` in `app/components`, assigned by Storyblok id in `WorkProject.vue`
+- Project figures: `BookingCalendar` and `RedactionFigure` in `app/components`, assigned by Storyblok id in `WorkProject.vue`
 - Design and content rules: `design.md`
 
 ## Setup
