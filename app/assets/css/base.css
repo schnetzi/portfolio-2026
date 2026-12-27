@@ -25,6 +25,11 @@
 	--line: #d3dce5;
 	--accent: #0b7376;
 
+	/* The hero and the contact section, the same in both modes */
+	--deep: #0b2f3f;
+	--signal: #ff8a66;
+
+	--padding: clamp(1.25rem, 5vw, 3rem);
 	--aside: 13rem;
 	--gap: clamp(1.5rem, 4vw, 4rem);
 	--section: clamp(4.5rem, 10vw, 8.5rem);
@@ -75,8 +80,10 @@
 	}
 
 	h2 {
-		font-size: 1.5rem;
+		font-size: 1.125rem;
 		font-weight: 700;
+		line-height: 1.4;
+		letter-spacing: 0;
 	}
 
 	p,
@@ -108,7 +115,7 @@
 
 	.l-wrapper {
 		margin-inline: auto;
-		padding-inline: clamp(1.25rem, 5vw, 3rem);
+		padding-inline: var(--padding);
 		max-width: 78rem;
 	}
 

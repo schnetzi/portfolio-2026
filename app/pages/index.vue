@@ -20,35 +20,47 @@
 						</p>
 						<p class="HomePage__actions">
 							<a :href="`mailto:${site.email}`" class="HomePage__button">Get in touch</a>
+							<a :href="site.github">GitHub</a>
 							<a :href="site.linkedin">LinkedIn</a>
 						</p>
 					</div>
 				</section>
-				<svg viewBox="0 0 1920 464" preserveAspectRatio="none" aria-hidden="true">
-					<path d="M1920 464V320c-180-72-331 48-625 0-294-47-426-151-623-241S213-7 82 9L0 17v447h1920z" />
+				<svg viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+					<path pathLength="1" d="M620 0 760 210 1010 190 1200 290" />
+					<path pathLength="1" d="M760 210 700 400 930 470 1010 190" />
+					<path pathLength="1" d="M700 400 560 600M930 470 990 600M930 470 1200 380M1010 190 1060 0" />
+					<g>
+						<circle cx="760" cy="210" r="5" />
+						<circle cx="1010" cy="190" r="5" />
+						<circle cx="700" cy="400" r="5" />
+						<circle cx="930" cy="470" r="5" />
+					</g>
 				</svg>
 			</div>
 
-			<section id="work" class="HomePage__work l-wrapper" aria-labelledby="work-title">
-				<h2 id="work-title">
-					Selected work
-				</h2>
-				<WorkProject v-for="project in site.projects" :key="project._uid" :project="project" />
-			</section>
+			<div class="HomePage__thread">
+				<span class="HomePage__line" aria-hidden="true" />
 
-			<PageSection id="experience" title="Experience">
-				<ol class="HomePage__career">
-					<li v-for="job in site.jobs" :key="job._uid" class="l-columns">
-						<p class="HomePage__period">
-							{{ job.period }}
-						</p>
-						<div>
+				<section id="work" class="HomePage__work l-wrapper" aria-labelledby="work-title">
+					<h2 id="work-title">
+						Selected work
+					</h2>
+					<!-- The first two projects get the full story, the order comes from Storyblok. -->
+					<WorkProject v-for="(project, index) in site.projects" :key="project._uid" :project="project" :compact="index > 1" class="HomePage__node" />
+				</section>
+
+				<PageSection id="experience" title="Experience">
+					<ol class="HomePage__career">
+						<li v-for="job in site.jobs" :key="job._uid" class="HomePage__node">
 							<h3>{{ job.title }}, {{ job.company }}</h3>
+							<p class="HomePage__period">
+								{{ job.period }}
+							</p>
 							<p>{{ job.text }}</p>
-						</div>
-					</li>
-				</ol>
-			</PageSection>
+						</li>
+					</ol>
+				</PageSection>
+			</div>
 
 			<PageSection id="side-projects" title="Side projects">
 				<ul class="HomePage__grid">
@@ -89,15 +101,20 @@
 				</ul>
 			</PageSection>
 
-			<section id="contact" class="HomePage__contact l-wrapper" aria-labelledby="contact-title">
-				<h2 id="contact-title">
-					{{ site.contact_heading }}
-				</h2>
-				<ul>
-					<li><a :href="`mailto:${site.email}`">{{ site.email }}</a></li>
-					<li><a :href="site.linkedin">LinkedIn</a></li>
-					<li><a :href="site.github">GitHub</a></li>
-				</ul>
+			<section id="contact" class="HomePage__contact" aria-labelledby="contact-title">
+				<div class="l-wrapper l-columns">
+					<p>Contact</p>
+					<div>
+						<h2 id="contact-title">
+							{{ site.contact_heading }}
+						</h2>
+						<p class="HomePage__actions">
+							<a :href="`mailto:${site.email}`" class="HomePage__button">{{ site.email }}</a>
+							<a :href="site.github">GitHub</a>
+							<a :href="site.linkedin">LinkedIn</a>
+						</p>
+					</div>
+				</div>
 			</section>
 		</main>
 
@@ -141,9 +158,10 @@ useHead({
 	isolation: isolate;
 }
 
-/* White text on the artwork. Multiplying darkens it to a contrast of at least 4.7:1. */
+/* White text on the dark areas */
 .HomePage .TheHeader,
-.HomePage__header {
+.HomePage__header,
+.HomePage__contact {
 	color: #ffffff;
 
 	a:hover {
@@ -157,32 +175,51 @@ useHead({
 	:focus-visible {
 		outline-color: #ffffff;
 	}
+
+	@media print {
+		color: inherit;
+	}
 }
 
 .HomePage__header {
 	position: relative;
 
-	&::before {
-		content: '';
+	&::before,
+	svg {
 		position: absolute;
 		z-index: -1;
 		inset: -12rem 0 0; /* reaches behind the navigation, the rest is cut off at the top of the page */
-		background: linear-gradient(#3f99a5, #3f99a5), url('~/assets/header.jpg') center / cover;
-		background-color: #142542;
-		background-blend-mode: multiply, normal;
+	}
+
+	&::before {
+		content: '';
+		background-color: var(--deep);
 	}
 
 	svg {
-		display: block;
-		margin-bottom: -1px; /* hides a sub-pixel gap below the wave */
 		width: 100%;
-		height: clamp(5rem, 14vw, 13rem);
-		fill: var(--page);
+		height: calc(100% + 12rem);
+		fill: none;
+		stroke: #3fd0c9;
+		opacity: 0.12;
+
+		@media (width >= 56rem) {
+			opacity: 0.3;
+		}
+	}
+
+	circle {
+		fill: #3fd0c9;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		path {
+			stroke-dasharray: 1;
+			animation: draw-network 1.8s ease-out 0.4s both;
+		}
 	}
 
 	@media print {
-		color: inherit;
-
 		&::before,
 		svg {
 			display: none;
@@ -190,8 +227,14 @@ useHead({
 	}
 }
 
+@keyframes draw-network {
+	from {
+		stroke-dashoffset: 1;
+	}
+}
+
 .HomePage__hero {
-	padding-block: clamp(1rem, 6vw, 5rem) 2rem;
+	padding-block: clamp(1rem, 6vw, 5rem) clamp(3rem, 8vw, 6.5rem);
 	row-gap: 1.25rem;
 
 	/* Phones: photo next to the role, so the button stays on the first screen. */
@@ -202,10 +245,10 @@ useHead({
 	}
 
 	h1 {
-		font-size: clamp(2rem, 4.6vw, 3.5rem);
+		font-size: clamp(2.25rem, 5.4vw, 4rem);
 		font-weight: 700;
 		letter-spacing: -0.03em;
-		line-height: 1.1;
+		line-height: 1.08;
 	}
 }
 
@@ -289,7 +332,6 @@ h1.HomePage__reveal {
 .HomePage__intro {
 	margin-top: 1.5rem;
 	max-width: 60ch;
-	font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
 }
 
 .HomePage__actions {
@@ -310,12 +352,12 @@ h1.HomePage__reveal {
 }
 
 /* Button padding also makes the link easy to tap. */
-.HomePage__header .HomePage__button {
+.HomePage .HomePage__button {
 	display: inline-block;
 	max-width: 100%;
 	padding: 0.875rem min(1.75rem, 6vw);
 	border-radius: 0.5rem;
-	background-color: #ffffff;
+	background-color: var(--signal);
 	color: #142542;
 	text-decoration: none;
 
@@ -325,19 +367,104 @@ h1.HomePage__reveal {
 	}
 }
 
+/* One line through the projects and jobs. It sits between the two columns, on phones left of the text. */
+.HomePage__thread {
+	--line-position: calc(max(0px, (100% - 78rem) / 2) + var(--padding) + 0.4375rem);
+
+	position: relative;
+
+	@media (width >= 56rem) {
+		--line-position: calc(max(0px, (100% - 78rem) / 2) + var(--padding) + var(--aside) + var(--gap) / 2);
+	}
+
+	@media (width < 56rem) {
+		> .l-wrapper {
+			padding-left: calc(var(--padding) + 2rem);
+		}
+	}
+}
+
+.HomePage__line {
+	position: absolute;
+	inset-block: 0;
+	left: calc(var(--line-position) - 1px);
+	width: 2px;
+	background-color: var(--line);
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-color: var(--accent);
+		transform-origin: top;
+	}
+}
+
+.HomePage__node {
+	position: relative;
+
+	&::before {
+		content: '';
+		position: absolute;
+		top: var(--dot-top);
+		left: var(--dot-left, -2rem);
+		width: 0.875rem;
+		height: 0.875rem;
+		border: 2px solid var(--accent);
+		border-radius: 50%;
+		background-color: var(--accent);
+	}
+}
+
+/* Scrolling draws the line. The tracked area is a thin band, so the tip stays at 70% of the screen height. */
+@supports (animation-timeline: view()) {
+	@media screen and (prefers-reduced-motion: no-preference) {
+		.HomePage__line::before {
+			animation: draw-line linear both;
+			animation-timeline: view(block 69% 30%);
+		}
+
+		.HomePage__node::before {
+			animation: fill-dot linear both;
+			animation-timeline: view(block 69% 30%);
+		}
+	}
+}
+
+@keyframes draw-line {
+	from {
+		transform: scaleY(0);
+	}
+}
+
+@keyframes fill-dot {
+	from {
+		border-color: var(--line);
+		background-color: var(--page);
+	}
+}
+
 .HomePage__work {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: clamp(4rem, 8vw, 6.5rem);
-	margin-top: clamp(1.5rem, 4vw, 3rem);
+	padding-top: clamp(3.5rem, 8vw, 6.5rem);
 
 	> h2 {
-		margin-bottom: -2rem;
+		margin-bottom: -2.5rem;
 
 		/* Next to the first project, like the other section headings */
 		@media (width >= 56rem) {
 			position: absolute;
 			margin-top: 0.5rem;
+		}
+	}
+
+	.HomePage__node {
+		--dot-top: calc(var(--title) * 0.55 - 0.4375rem);
+
+		@media (width >= 56rem) {
+			--dot-left: calc(var(--aside) + var(--gap) / 2 - 0.4375rem);
 		}
 	}
 }
@@ -351,7 +478,7 @@ h1.HomePage__reveal {
 
 	h3,
 	dt {
-		font-size: 1.25rem;
+		font-size: 1.125rem;
 		font-weight: 700;
 		line-height: 1.3;
 		letter-spacing: -0.01em;
@@ -369,94 +496,46 @@ h1.HomePage__reveal {
 }
 
 .HomePage__career {
-	--aside: 11rem;
-	--line-position: 0.4375rem;
-
-	@media (width >= 56rem) {
-		--line-position: calc(var(--aside) + var(--gap) / 2);
-	}
+	display: grid;
+	gap: 2.5rem;
 
 	li {
-		position: relative;
-		padding-bottom: 2.75rem;
-		padding-left: 2rem;
+		--dot-top: 0.35rem;
+
 		break-inside: avoid;
 
 		@media (width >= 56rem) {
-			padding-left: 0;
+			--dot-left: calc(var(--gap) / -2 - 0.4375rem);
 		}
 	}
 
-	li:last-child {
-		padding-bottom: 0;
-	}
-
-	/* The line, from one dot to the next */
-	li:not(:last-child)::before {
+	/* The line ends at the first job */
+	li:last-child::after {
 		content: '';
 		position: absolute;
-		top: 0.9rem;
-		bottom: -0.9rem;
-		left: calc(var(--line-position) - 1px);
+		top: 1.225rem;
+		bottom: 0;
+		left: calc(var(--dot-left, -2rem) + 0.4375rem - 1px);
 		width: 2px;
-		background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 0 / 100% 100%, var(--line);
-	}
-
-	li::after {
-		content: '';
-		position: absolute;
-		top: 0.5rem;
-		left: calc(var(--line-position) - 0.4375rem);
-		width: 0.875rem;
-		height: 0.875rem;
-		border: 2px solid var(--accent);
-		border-radius: 50%;
-		background-color: var(--accent);
-	}
-
-	/* Scrolling draws the line. The tracked area is a thin band, so each job picks up where the last one stopped. */
-	@supports (animation-timeline: view()) {
-		@media screen and (prefers-reduced-motion: no-preference) {
-			li:not(:last-child)::before {
-				animation: draw-line linear both;
-				animation-timeline: view(block 59% 40%);
-			}
-
-			li::after {
-				animation: fill-dot linear both;
-				animation-timeline: view(block 59% 40%);
-			}
-		}
+		background-color: var(--page);
 	}
 
 	h3 {
-		font-size: 1.25rem;
+		font-size: 1.125rem;
 		line-height: 1.4;
 		letter-spacing: -0.01em;
 	}
 
-	h3 + p {
+	p:last-child {
 		margin-top: 0.5rem;
 		max-width: 62ch;
 		color: var(--muted);
 	}
 }
 
-@keyframes draw-line {
-	from {
-		background-size: 100% 0%, auto;
-	}
-}
-
-@keyframes fill-dot {
-	from {
-		border-color: var(--line);
-		background-color: var(--page);
-	}
-}
-
 .HomePage__period {
 	color: var(--muted);
+	font-size: 1rem;
 	font-variant-numeric: tabular-nums;
 }
 
@@ -471,7 +550,7 @@ h1.HomePage__reveal {
 
 	h3 {
 		margin-bottom: 0.5rem;
-		font-size: 1.25rem;
+		font-size: 1.125rem;
 		line-height: 1.3;
 	}
 
@@ -481,30 +560,24 @@ h1.HomePage__reveal {
 }
 
 .HomePage__contact {
-	margin-block: var(--section);
+	margin-top: var(--section);
+	padding-block: clamp(3.5rem, 8vw, 6.5rem);
+	background-color: var(--deep);
+
+	p {
+		font-weight: 700;
+	}
 
 	h2 {
 		max-width: 26ch;
 		font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+		line-height: 1.1;
+		letter-spacing: -0.03em;
 	}
 
-	ul {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 1rem 2.5rem;
-		margin-top: 1.5rem;
-		font-weight: 700;
-	}
-
-	li {
-		max-width: 100%;
-	}
-
-	a {
-		display: inline-block;
-		max-width: 100%;
-		padding-block: 0.5rem;
+	@media print {
+		padding-block: 0;
+		background: none;
 	}
 }
 </style>

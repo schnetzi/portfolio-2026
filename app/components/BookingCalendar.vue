@@ -2,7 +2,7 @@
 	<div class="BookingCalendar" role="img" aria-label="An example booking over two weeks. The lab appointment is on the first Tuesday. After the lab lead time, which skips the weekend, the check-up follows on the second Tuesday.">
 		<p>Example: one booking, two appointments</p>
 		<ol>
-			<li v-for="(day, index) in days" :key="index" :class="`BookingCalendar__day--${day.type}`">
+			<li v-for="(day, index) in days" :key="index" :style="{ '--index': index }" :class="`BookingCalendar__day--${day.type}`">
 				<span>{{ day.name }}</span>
 				<strong v-if="day.label">{{ day.label }}</strong>
 			</li>
@@ -56,7 +56,7 @@ const days: Day[] = [
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
-		padding: 0.375rem;
+		padding: 0.375rem 0.25rem;
 		min-height: 6.5rem;
 		border: 1px solid var(--line);
 		border-radius: 0.375rem;
@@ -69,6 +69,7 @@ const days: Day[] = [
 		writing-mode: vertical-rl;
 		rotate: 180deg;
 		white-space: nowrap;
+		letter-spacing: -0.02em;
 
 		@media (width >= 40rem) {
 			writing-mode: initial;
@@ -100,7 +101,7 @@ const days: Day[] = [
 }
 
 .BookingCalendar__day--visit {
-	--day: var(--ink);
+	--day: var(--accent);
 
 	color: var(--page);
 }
@@ -111,6 +112,29 @@ const days: Day[] = [
 
 .BookingCalendar__day--closed {
 	--day: repeating-linear-gradient(135deg, transparent 0 5px, var(--line) 5px 6px);
+}
+
+/* The days fill in one after another while the calendar scrolls into view. */
+@supports (animation-timeline: view()) {
+	@media screen and (prefers-reduced-motion: no-preference) {
+		.BookingCalendar ol {
+			view-timeline: --calendar block;
+			view-timeline-inset: 0% 20%;
+		}
+
+		.BookingCalendar ol li {
+			animation: fill-day linear both;
+			animation-timeline: --calendar;
+			animation-range: entry calc(20% + var(--index) * 5%) entry calc(40% + var(--index) * 5%);
+		}
+	}
+}
+
+@keyframes fill-day {
+	from {
+		opacity: 0.15;
+		scale: 0.92;
+	}
 }
 
 @media print {

@@ -1,5 +1,5 @@
 <template>
-	<article class="WorkProject l-columns">
+	<article class="WorkProject l-columns" :class="{ 'WorkProject--compact': compact }">
 		<header>
 			<h3>{{ project.title }}</h3>
 			<p class="WorkProject__result">
@@ -12,7 +12,7 @@
 		</p>
 		<div class="WorkProject__body">
 			<dl>
-				<div v-if="project.problem">
+				<div v-if="project.problem && !compact">
 					<dt>Problem</dt>
 					<dd>{{ project.problem }}</dd>
 				</div>
@@ -38,16 +38,19 @@ import type { Project } from '~/composables/useSite';
 
 defineProps<{
 	project: Project;
+	compact?: boolean;
 }>();
 </script>
 
 <style>
 .WorkProject {
+	--title: clamp(1.75rem, 3.6vw, 2.5rem);
+
 	row-gap: 1.25rem;
 
 	h3 {
 		max-width: 26ch;
-		font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+		font-size: var(--title);
 		font-weight: 700;
 	}
 
@@ -89,9 +92,20 @@ defineProps<{
 
 .WorkProject__result {
 	margin-top: 0.75rem;
-	max-width: 48ch;
-	font-size: 1.25rem;
-	line-height: 1.4;
+	max-width: 38ch;
+	color: var(--accent);
+	font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+	font-weight: 700;
+	line-height: 1.35;
+}
+
+.WorkProject--compact {
+	--title: 1.5rem;
+
+	.WorkProject__result {
+		margin-top: 0.5rem;
+		font-size: 1.125rem;
+	}
 }
 
 .WorkProject__meta {
