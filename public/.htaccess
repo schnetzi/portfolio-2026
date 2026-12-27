@@ -18,8 +18,8 @@ ErrorDocument 404 /not-found/index.html
 </IfModule>
 
 <IfModule mod_headers.c>
- # Pages and payloads point to hashed files that the next deployment deletes. Browsers have to ask for a new version every time,
- # and the cache of the host must not store them: "private" is for that, it kept pages for minutes despite "max-age=0".
+ # Browsers have to ask for a new version of pages and payloads every time. The cache of the host ignores this and can serve
+ # an old page long after a release, which is why deployments keep the old files in /_nuxt/.
  <FilesMatch "\.(html|json)$">
   <IfModule mod_expires.c>
    ExpiresActive off
