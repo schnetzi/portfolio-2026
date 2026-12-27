@@ -20,6 +20,7 @@ The preview in the Storyblok editor needs HTTPS: run `npm run dev -- --https` an
 
 ```bash
 npm run lint
+npm run typecheck
 npm run generate # static site in .output/public
 npm test         # checks the source and the generated site against the content rules
 ```
