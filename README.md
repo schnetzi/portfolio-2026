@@ -14,6 +14,8 @@ cp .env.example .env # add the Storyblok access token
 npm run dev
 ```
 
+The preview in the Storyblok editor needs HTTPS: run `npm run dev -- --https` and open https://localhost:3000 once to accept the certificate.
+
 ## Checks
 
 ```bash
