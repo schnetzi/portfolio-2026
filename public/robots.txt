@@ -3,3 +3,5 @@ Disallow: /images/ps/
 
 User-agent: PetalBot
 Disallow: /
+
+Sitemap: https://paul.schnetzinger.at/sitemap.xml

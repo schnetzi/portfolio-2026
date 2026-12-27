@@ -1,75 +1,30 @@
-# Nuxt Minimal Starter
+# paul.schnetzinger.at
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Portfolio built with Nuxt 4 as a static site. Visitors only get HTML and CSS, no JavaScript.
+
+- Text: Storyblok space 100825, story `portfolio`. `npm run dev` shows drafts, a generated site shows published content.
+- Section titles, photo and `public/share.png`: in this repository
+- Design and content rules: `design.md`
 
 ## Setup
 
-Make sure to install dependencies:
-
 ```bash
-# npm
 npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
+cp .env.example .env # add the Storyblok access token
 npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+The preview in the Storyblok editor needs HTTPS: run `npm run dev -- --https` and open https://localhost:3000 once to accept the certificate.
 
-Build the application for production:
+## Checks
 
 ```bash
-# npm
-npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
+npm run lint
+npm run generate # static site in .output/public
+npm test         # checks the source and the generated site against the content rules
 ```
 
-Locally preview production build:
+## Deployment
 
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+Publishing a GitHub release generates the site and copies it to the server (`.github/workflows/deploy.yml`).
+Published changes in Storyblok also need a new release, because the pages are static.

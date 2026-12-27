@@ -25,12 +25,17 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
       - name: Build Site
         run: npm run generate
         env:
           BASE_URL: ${{ vars.BASE_URL }}
-          GA_ID: ${{ vars.GA_ID }}
           NUXT_STORYBLOK_ACCESS_TOKEN: ${{ vars.NUXT_STORYBLOK_ACCESS_TOKEN }}
+
+      - name: Check Content Rules
+        run: npm test
 
       - name: Deploy to Server
         uses: easingthemes/ssh-deploy@main
