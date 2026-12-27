@@ -29,5 +29,5 @@ npm test         # checks the source and the generated site against the content 
 ## Deployment
 
 Publishing a GitHub release generates the site and copies it to the server (`.github/workflows/deploy.yml`).
-Old files in `_nuxt/` stay on the server, because the cache of the host can serve an old page long after a release. They can be deleted by hand from time to time, except those of the latest releases.
+Old files in `_nuxt/` stay on the server, because the cache of the host can serve an old page long after a release. They are small and do not need to be cleaned up.
 Published changes in Storyblok also need a new release, because the pages are static.

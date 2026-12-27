@@ -4,6 +4,11 @@ on:
     types:
       - released
 
+# Releases are uploaded one after the other, so an older one cannot overwrite a newer one. Cancelling could stop an upload halfway.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
 permissions:
   contents: read
   packages: write
@@ -40,10 +45,23 @@ jobs:
       - name: Check Content Rules
         run: npm test
 
+      # rsync would upload the pages first. Their stylesheets, fonts and images have to be there before them.
+      # The action gets the SSH key, so it is pinned to a commit.
+      - name: Upload Assets
+        uses: easingthemes/ssh-deploy@35647dbb6c84e9f4c4ff546acffbfe40e5650576 # v6.0.3
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          REMOTE_HOST: ${{ secrets.DEPLOY_HOST }}
+          REMOTE_USER: ${{ secrets.DEPLOY_USER }}
+          REMOTE_PORT: 10805
+          SOURCE: ".output/public/_nuxt/"
+          TARGET: ${{ secrets.DEPLOY_PATH }}/_nuxt/
+          ARGS: "-rlgoDzvc -i"
+
       # The cache of the host can serve an old page long after a release, so the files it uses have to stay.
       # The filter protects everything in /_nuxt/ from --delete. It has an underscore instead of a space because the action splits ARGS at spaces.
-      - name: Deploy to Server
-        uses: easingthemes/ssh-deploy@main
+      - name: Upload Pages
+        uses: easingthemes/ssh-deploy@35647dbb6c84e9f4c4ff546acffbfe40e5650576 # v6.0.3
         with:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           REMOTE_HOST: ${{ secrets.DEPLOY_HOST }}
