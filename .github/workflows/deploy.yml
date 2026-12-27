@@ -4,11 +4,6 @@ on:
     types:
       - released
 
-# A newer release replaces one that is still waiting to delete old files. Otherwise the older one would upload its version again.
-concurrency:
-  group: production
-  cancel-in-progress: true
-
 permissions:
   contents: read
   packages: write
@@ -45,6 +40,8 @@ jobs:
       - name: Check Content Rules
         run: npm test
 
+      # The cache of the host can serve an old page long after a release, so the files it uses have to stay.
+      # The filter protects everything in /_nuxt/ from --delete. It has an underscore instead of a space because the action splits ARGS at spaces.
       - name: Deploy to Server
         uses: easingthemes/ssh-deploy@main
         with:
@@ -54,19 +51,4 @@ jobs:
           REMOTE_PORT: 10805
           SOURCE: ".output/public/"
           TARGET: ${{ secrets.DEPLOY_PATH }}
-          ARGS: "-rlgoDzvc -i"
-
-      # Cached pages still need the previous stylesheets for a few minutes.
-      - name: Wait for Caches
-        run: sleep 300
-
-      - name: Delete Old Files
-        uses: easingthemes/ssh-deploy@main
-        with:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          REMOTE_HOST: ${{ secrets.DEPLOY_HOST }}
-          REMOTE_USER: ${{ secrets.DEPLOY_USER }}
-          REMOTE_PORT: 10805
-          SOURCE: ".output/public/"
-          TARGET: ${{ secrets.DEPLOY_PATH }}
-          ARGS: "-rlgoDzvc -i --delete"
+          ARGS: "-rlgoDzvc -i --delete --filter=P_/_nuxt/**"
