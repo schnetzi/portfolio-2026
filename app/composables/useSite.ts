@@ -8,7 +8,6 @@ export type Project = Item<{
 	work: string;
 	details: string; // one bullet point per line
 	result: string;
-	has_calendar: boolean;
 }>;
 
 type Site = {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 // Rules for everything that gets published, see design.md.
@@ -28,5 +28,26 @@ test('published content follows the content rules', () => {
 		for (const rule of forbidden) {
 			assert.doesNotMatch(content, rule, file);
 		}
+	}
+});
+
+const homepage = '.output/public/index.html';
+
+test('the generated homepage has no scripts', { skip: !existsSync(homepage) }, () => {
+	for (const [tag] of readFileSync(homepage, 'utf8').matchAll(/<script\b[^>]*>/g)) {
+		assert.match(tag, /type="(speculationrules|application\/ld\+json)"/);
+	}
+});
+
+// Fails when a project was recreated in Storyblok and its id in WorkProject.vue no longer matches, or when ids are mixed up.
+test('every figure belongs to its project', { skip: !existsSync(homepage) }, () => {
+	const projects = readFileSync(homepage, 'utf8').split('<article').slice(1).map(html => html.split('</article>')[0]!);
+	const figures = { BookingCalendar: /booking/i, RedactionFigure: /AI data/i };
+
+	for (const [figure, title] of Object.entries(figures)) {
+		const matches = projects.filter(html => html.includes(`class="${figure}`));
+
+		assert.equal(matches.length, 1, `${figure} is on ${matches.length} projects`);
+		assert.match(matches[0]!.match(/<h3[^>]*>(.*?)<\/h3>/)![1]!, title, `${figure} is on the wrong project`);
 	}
 });
