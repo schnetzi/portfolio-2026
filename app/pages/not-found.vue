@@ -1,5 +1,5 @@
 <template>
-	<NotFound title="Page not found" :status="404" />
+	<NotFound title="Page not found" />
 </template>
 
 <script setup lang="ts">

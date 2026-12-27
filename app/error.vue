@@ -1,5 +1,5 @@
 <template>
-	<NotFound :title="title" :status="error.statusCode ?? 500" />
+	<NotFound :title="title" />
 </template>
 
 <script setup lang="ts">
@@ -9,7 +9,7 @@ const props = defineProps<{
 	error: NuxtError;
 }>();
 
-const title = computed(() => props.error.statusMessage || 'Something went wrong');
+const title = props.error.statusMessage || 'Something went wrong';
 
 useHead({ title });
 </script>

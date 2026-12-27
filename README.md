@@ -1,6 +1,10 @@
 # paul.schnetzinger.at
 
-Portfolio built with Nuxt 4. Content comes from Storyblok (space 100825), the design rules are in `design.md`.
+Portfolio built with Nuxt 4 as a static site. Visitors only get HTML and CSS, no JavaScript.
+
+- Text: Storyblok space 100825, story `portfolio`. `npm run dev` shows drafts, a generated site shows published content.
+- Section titles, photo and `public/share.png`: in this repository
+- Design and content rules: `design.md`
 
 ## Setup
 
@@ -10,17 +14,15 @@ cp .env.example .env # add the Storyblok access token
 npm run dev
 ```
 
-`npm run dev` shows draft content, a generated site shows published content.
-
 ## Checks
 
 ```bash
 npm run lint
-npm test
 npm run generate # static site in .output/public
+npm test         # checks the source and the generated site against the content rules
 ```
 
 ## Deployment
 
 Publishing a GitHub release generates the site and copies it to the server (`.github/workflows/deploy.yml`).
-Content changes in Storyblok also need a new deployment, because the pages are static.
+Published changes in Storyblok also need a new release, because the pages are static.

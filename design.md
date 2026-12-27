@@ -1,34 +1,38 @@
-#headline
-Lato, 80px, Black (weight 900), letter spacing 1, line-height 1,1
+# Design rules
 
-#subheadline
-Lato, 24px, weight 900, letter spacing 0,2 , line-height 1,3
+Text first, calm, one accent colour. The tokens are in `app/assets/css/base.css`.
 
-## education & work
---> subheadline
+## Type
+Schibsted Grotesk for everything, one self-hosted variable file (`app/assets/fonts`).
+Headings 700 with tight letter spacing, text 18px / 1.6. No all-caps labels.
 
-## skill-blocks
-Frontend, Backend, Personal same
-but uppercase and letter spacing 3
+## Colours
+| | Light | Dark |
+| --- | --- | --- |
+| Page | #ffffff | #0c1729 |
+| Text | #142542 | #eef3f9 |
+| Secondary text | #52607a | #a5b3c8 |
+| Accent | #0b7376 | #3fd0c9 |
 
-# second font-family
-Skills - Source Code Pro, 24px, Regular (400), line-height 1,5
+The mode follows the system setting.
+The accent is only for links and the career line.
+The top of the homepage uses the blue artwork with white text. It is darkened so the text keeps a contrast of at least 4.7:1.
 
-#H2
-(education, work, creating...) - Lato, 42px, letter spacing 1,5px , line-height 1,3, uppercase
+## Layout
+Narrow left column for headings, dates and technologies, content next to it. Calm comes from space, not from boxes.
+The result comes right after the project title, because many readers stop there.
+Only the booking project has a diagram, because the calendar explains something the text cannot.
 
-# bubble
-2015-2017 (in Bubble) - Source Code Pro, 18px, Regular (400), letter spacing 0,2 , line height 1,8
+The career line connects jobs and nothing else. Skills come from all projects, so they never sit on the line.
 
-#text
-Lato, 18px, 400, letter spacing 0,2px, line height 1,45; farbe 59667b
+## Motion
+Two animations, CSS only: a white bar reveals role and heading on load, and scrolling draws the career line.
+Both are off with `prefers-reduced-motion`. Browsers without scroll-driven animations show the finished line.
 
-#05/18 - now
-Source Code Pro, 32px, 400, letter spacing 0,3 ; line height 1; farbe 59667B
+## Content rules
+- Plain English, first person, no superlatives and no skill bars.
+- No phone number, no internal project, customer, insurer or vendor names, no patient numbers.
+- Nothing that suggests I am looking for a job.
+- No cookies, tracking or requests to other servers.
 
-#footer
-Do you have... - Lato, 32px, 400, letter spacing 0,3, line height 1,3
-
-#colors
-white #ffffff
-black #142542
+`npm test` checks a part of these rules.
