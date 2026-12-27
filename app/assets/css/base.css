@@ -47,6 +47,13 @@
 
 /* The layer lets every component style win over these defaults, whatever the loading order. */
 @layer base {
+	/* Moving between homepage and imprint fades instead of flashing. */
+	@media (prefers-reduced-motion: no-preference) {
+		@view-transition {
+			navigation: auto;
+		}
+	}
+
 	*,
 	*::before,
 	*::after {

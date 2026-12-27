@@ -28,18 +28,29 @@
 					</dd>
 				</div>
 			</dl>
-			<BookingCalendar v-if="project.has_calendar" />
+			<component :is="figure" v-if="figure" />
 		</div>
 	</article>
 </template>
 
 <script setup lang="ts">
+import type { Component } from 'vue';
 import type { Project } from '~/composables/useSite';
+import { BookingCalendar, OnboardingFigure, RedactionFigure } from '#components';
 
-defineProps<{
+const props = defineProps<{
 	project: Project;
 	compact?: boolean;
 }>();
+
+// Figures belong to one project each. The keys are the ids of the projects in Storyblok, which stay the same when texts or the order change.
+const figures: Record<string, Component> = {
+	'148c9131-b7ab-417c-82f8-176cb411c096': OnboardingFigure,
+	'991ee68e-1f83-46e8-a07a-fe7bbdf1397b': BookingCalendar,
+	'af0f39b6-9fb4-4ef4-be8f-9331ba7d8893': RedactionFigure,
+};
+
+const figure = figures[props.project._uid];
 </script>
 
 <style>
@@ -47,6 +58,11 @@ defineProps<{
 	--title: clamp(1.75rem, 3.6vw, 2.5rem);
 
 	row-gap: 1.25rem;
+
+	header {
+		break-inside: avoid;
+		break-after: avoid;
+	}
 
 	h3 {
 		max-width: 26ch;

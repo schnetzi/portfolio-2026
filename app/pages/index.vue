@@ -25,17 +25,7 @@
 						</p>
 					</div>
 				</section>
-				<svg viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-					<path pathLength="1" d="M620 0 760 210 1010 190 1200 290" />
-					<path pathLength="1" d="M760 210 700 400 930 470 1010 190" />
-					<path pathLength="1" d="M700 400 560 600M930 470 990 600M930 470 1200 380M1010 190 1060 0" />
-					<g>
-						<circle cx="760" cy="210" r="5" />
-						<circle cx="1010" cy="190" r="5" />
-						<circle cx="700" cy="400" r="5" />
-						<circle cx="930" cy="470" r="5" />
-					</g>
-				</svg>
+				<HeroLines />
 			</div>
 
 			<div class="HomePage__thread">
@@ -102,7 +92,7 @@
 			</PageSection>
 
 			<section id="contact" class="HomePage__contact" aria-labelledby="contact-title">
-				<div class="l-wrapper l-columns">
+				<div class="l-wrapper l-columns HomePage__node">
 					<p>Contact</p>
 					<div>
 						<h2 id="contact-title">
@@ -132,6 +122,8 @@ usePageSeo(`${authorName} – ${site.role}, ${site.city}`, site.description);
 const { siteUrl } = useRuntimeConfig().public;
 
 useHead({
+	// The browser bar continues the hero.
+	meta: ['light', 'dark'].map(scheme => ({ name: 'theme-color', content: '#0b2f3f', media: `(prefers-color-scheme: ${scheme})` })),
 	script: [{
 		type: 'application/ld+json',
 		innerHTML: {
@@ -182,79 +174,55 @@ useHead({
 }
 
 .HomePage__header {
-	position: relative;
-
-	&::before,
-	svg {
-		position: absolute;
-		z-index: -1;
-		inset: -12rem 0 0; /* reaches behind the navigation, the rest is cut off at the top of the page */
-	}
+	overflow-x: clip;
 
 	&::before {
 		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: -12rem 0 0; /* reaches behind the navigation, the rest is cut off at the top of the page */
 		background-color: var(--deep);
 	}
 
-	svg {
-		width: 100%;
-		height: calc(100% + 12rem);
-		fill: none;
-		stroke: #3fd0c9;
-		opacity: 0.12;
-
-		@media (width >= 56rem) {
-			opacity: 0.3;
-		}
-	}
-
-	circle {
-		fill: #3fd0c9;
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		path {
-			stroke-dasharray: 1;
-			animation: draw-network 1.8s ease-out 0.4s both;
-		}
-	}
-
 	@media print {
-		&::before,
-		svg {
+		&::before {
 			display: none;
 		}
 	}
 }
 
-@keyframes draw-network {
-	from {
-		stroke-dashoffset: 1;
-	}
-}
-
 .HomePage__hero {
-	padding-block: clamp(1rem, 6vw, 5rem) clamp(3rem, 8vw, 6.5rem);
+	padding-block: 4.5rem clamp(2.5rem, 6vw, 4.5rem);
 	row-gap: 1.25rem;
 
 	/* Phones: photo next to the role, so the button stays on the first screen. */
 	@media (width < 56rem) {
 		grid-template-columns: auto minmax(0, 1fr);
-		column-gap: 1.25rem;
+		padding-top: 3.75rem;
+		gap: 1rem;
 		align-items: center;
 	}
 
 	h1 {
-		font-size: clamp(2.25rem, 5.4vw, 4rem);
+		max-width: 16ch;
+		font-size: clamp(2.25rem, 5.8vw, 4.5rem);
 		font-weight: 700;
-		letter-spacing: -0.03em;
-		line-height: 1.08;
+		letter-spacing: -0.035em;
+		line-height: 1.04;
+	}
+
+	@media print {
+		padding-block: 1rem 0;
+
+		h1 {
+			font-size: 2.25rem;
+		}
 	}
 }
 
 .HomePage__photo {
 	align-self: start;
-	width: clamp(4.5rem, 20vw, 8rem);
+	width: clamp(4rem, 17vw, 8rem);
 
 	img {
 		display: block;
@@ -332,14 +300,19 @@ h1.HomePage__reveal {
 .HomePage__intro {
 	margin-top: 1.5rem;
 	max-width: 60ch;
+
+	@media (width < 40rem) {
+		margin-top: 1rem;
+		font-size: 1rem;
+	}
 }
 
 .HomePage__actions {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 1rem 2rem;
-	margin-top: 1.75rem;
+	gap: 1rem clamp(1rem, 4vw, 2rem);
+	margin-top: clamp(1.25rem, 4vw, 1.75rem);
 	font-weight: 700;
 
 	a:not(.HomePage__button) {
@@ -355,7 +328,8 @@ h1.HomePage__reveal {
 .HomePage .HomePage__button {
 	display: inline-block;
 	max-width: 100%;
-	padding: 0.875rem min(1.75rem, 6vw);
+	border: 1px solid transparent; /* visible in high contrast modes */
+	padding: 0.875rem clamp(1.25rem, 5vw, 1.75rem);
 	border-radius: 0.5rem;
 	background-color: var(--signal);
 	color: #142542;
@@ -367,8 +341,10 @@ h1.HomePage__reveal {
 	}
 }
 
-/* One line through the projects and jobs. It sits between the two columns, on phones left of the text. */
-.HomePage__thread {
+/* One line from the top of the page through the projects and jobs. It sits between the two columns, on phones left of the text. */
+.HomePage__header,
+.HomePage__thread,
+.HomePage__contact {
 	--line-position: calc(max(0px, (100% - 78rem) / 2) + var(--padding) + 0.4375rem);
 
 	position: relative;
@@ -448,7 +424,7 @@ h1.HomePage__reveal {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: clamp(4rem, 8vw, 6.5rem);
-	padding-top: clamp(3.5rem, 8vw, 6.5rem);
+	padding-top: clamp(3.5rem, 6vw, 5rem);
 
 	> h2 {
 		margin-bottom: -2.5rem;
@@ -560,9 +536,33 @@ h1.HomePage__reveal {
 }
 
 .HomePage__contact {
+	--space: clamp(3.5rem, 8vw, 6.5rem);
+
 	margin-top: var(--section);
-	padding-block: clamp(3.5rem, 8vw, 6.5rem);
+	padding-block: var(--space);
 	background-color: var(--deep);
+
+	/* The line comes back for a last stop. */
+	&::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: calc(var(--line-position) - 1px);
+		width: 2px;
+		height: calc(var(--space) + 1.25rem);
+		background-color: #3fd0c9;
+	}
+
+	.HomePage__node {
+		--dot-top: 0.8125rem;
+		--dot-left: calc(var(--line-position) - 0.4375rem);
+
+		&::before {
+			border-color: var(--signal);
+			background-color: var(--signal);
+			animation: none;
+		}
+	}
 
 	p {
 		font-weight: 700;
@@ -578,6 +578,25 @@ h1.HomePage__reveal {
 	@media print {
 		padding-block: 0;
 		background: none;
+
+		&::before,
+		.HomePage__node::before {
+			display: none;
+		}
+
+		/* On paper only the email address is useful. */
+		.HomePage__actions {
+			display: block;
+		}
+
+		.HomePage__actions a:not(.HomePage__button) {
+			display: none;
+		}
+
+		.HomePage__button {
+			padding: 0;
+			background: none;
+		}
 	}
 }
 </style>
