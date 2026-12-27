@@ -396,17 +396,17 @@ h1.HomePage__reveal {
 	}
 }
 
-/* Scrolling draws the line. The tracked area is a thin band, so the tip stays at 70% of the screen height. */
+/* Scrolling draws the line. The tracked area is a thin band, so the tip stays at 60% of the screen height. */
 @supports (animation-timeline: view()) {
 	@media screen and (prefers-reduced-motion: no-preference) {
 		.HomePage__line::before {
 			animation: draw-line linear both;
-			animation-timeline: view(block 69% 30%);
+			animation-timeline: view(block 59% 40%);
 		}
 
 		.HomePage__node::before {
 			animation: fill-dot linear both;
-			animation-timeline: view(block 69% 30%);
+			animation-timeline: view(block 59% 40%);
 		}
 	}
 }
@@ -553,8 +553,8 @@ h1.HomePage__reveal {
 		--dot-left: calc(var(--line-position) - 0.4375rem);
 
 		&::before {
-			border-color: var(--signal);
-			background-color: var(--signal);
+			border-color: #3fd0c9;
+			background-color: #3fd0c9;
 			animation: none;
 		}
 	}

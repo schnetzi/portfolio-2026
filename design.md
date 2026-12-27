@@ -30,7 +30,7 @@ Figures never add facts, and made-up content is labelled as an example. The cale
 One line runs through the page. In the hero five sources merge into it, then it connects the projects and jobs, and it returns for a last stop at the contact. Skills come from all projects, so they never sit on the line.
 
 ## Motion
-CSS only. On load, a white bar reveals role and heading and the lines in the hero draw themselves. Scrolling draws the line, its tip at 70% of the screen height. Nothing that can be read or operated fades with the scroll position.
+CSS only. On load, a white bar reveals role and heading and the lines in the hero draw themselves. Scrolling draws the line, its tip at 60% of the screen height. Nothing that can be read or operated fades with the scroll position.
 All are off with `prefers-reduced-motion`. Browsers without scroll-driven animations show the finished line and figures.
 
 ## Content rules
