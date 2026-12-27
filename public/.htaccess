@@ -5,10 +5,6 @@ ErrorDocument 404 /not-found/index.html
  ExpiresActive on
  ExpiresDefault "access plus 1 month"
 
- # Pages and payloads point to hashed files that the next deployment deletes, so always revalidate.
- ExpiresByType text/html "access plus 0 seconds"
- ExpiresByType application/json "access plus 0 seconds"
-
  # Hashed file names
  ExpiresByType application/javascript "access plus 1 year"
  ExpiresByType text/javascript "access plus 1 year"
@@ -22,6 +18,15 @@ ErrorDocument 404 /not-found/index.html
 </IfModule>
 
 <IfModule mod_headers.c>
+ # Pages and payloads point to hashed files that the next deployment deletes. Browsers have to ask for a new version every time,
+ # and the cache of the host must not store them: "private" is for that, it kept pages for minutes despite "max-age=0".
+ <FilesMatch "\.(html|json)$">
+  <IfModule mod_expires.c>
+   ExpiresActive off
+  </IfModule>
+  Header set Cache-Control "private, no-cache"
+ </FilesMatch>
+
  # The browser enforces the rule "no scripts and no requests to other servers". The only inline script tags are page data and speculation rules.
  Header always set Content-Security-Policy "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; script-src 'inline-speculation-rules'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
  Header always set X-Content-Type-Options "nosniff"
