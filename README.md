@@ -30,4 +30,11 @@ npm test         # checks the source and the generated site against the content 
 
 Publishing a GitHub release generates the site and copies it to the server (`.github/workflows/deploy.yml`).
 Old files in `_nuxt/` stay on the server, because the cache of the host can serve an old page long after a release. They are small and do not need to be cleaned up.
-Published changes in Storyblok also need a new release, because the pages are static.
+
+The pages are static, so published changes in Storyblok need a new deployment, but no new release. Start it on GitHub under Actions → Production Deployment → Run workflow, or with:
+
+```bash
+gh workflow run deploy.yml
+```
+
+This builds the latest release with the current text. Code on `main` that is not released yet stays out.

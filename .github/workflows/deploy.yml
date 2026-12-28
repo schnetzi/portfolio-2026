@@ -3,6 +3,8 @@ on:
   release:
     types:
       - released
+  # For text changes in Storyblok, which need no new release
+  workflow_dispatch:
 
 # Releases are uploaded one after the other, so an older one cannot overwrite a newer one. Cancelling could stop an upload halfway.
 concurrency:
@@ -18,8 +20,20 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # A manual run builds the latest release, so it never ships unreleased code from main.
+      - name: Find Latest Release
+        id: latest
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          echo "ref=refs/tags/$tag" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Checkout Code
         uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.latest.outputs.ref || github.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
